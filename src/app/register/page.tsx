@@ -1,0 +1,209 @@
+'use client';
+
+import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import Navbar from '@/components/Navbar';
+import { COUNTRY_CODES } from '@/data/mockData';
+import { useStore } from '@/context/StoreContext';
+import { slugify } from '@/utils/format';
+
+export default function RegisterPage() {
+  const router = useRouter();
+  const { register } = useStore();
+
+  const [shopName, setShopName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [countryCode, setCountryCode] = useState('+224');
+  const [whatsappPhone, setWhatsappPhone] = useState('');
+  const [validated, setValidated] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const selectedCountry = useMemo(
+    () => COUNTRY_CODES.find((c) => c.code === countryCode) || COUNTRY_CODES[0],
+    [countryCode]
+  );
+
+  const slugPreview = slugify(shopName) || 'ma-boutique';
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setValidated(true);
+    setError(null);
+
+    const digitsOnly = whatsappPhone.replace(/\D/g, '');
+    if (
+      !shopName.trim() ||
+      !email.trim() ||
+      password.length < 6 ||
+      digitsOnly.length < 6
+    ) {
+      return;
+    }
+
+    const res = register({
+      shopName,
+      email,
+      password,
+      countryCode,
+      whatsappPhone: digitsOnly,
+    });
+
+    if (!res.ok) {
+      setError(res.error || 'Impossible de créer le compte.');
+      return;
+    }
+
+    router.push('/dashboard');
+  };
+
+  return (
+    <>
+      <Navbar />
+      <main className="flex-grow-1 d-flex align-items-center py-5">
+        <div className="container">
+          <div className="row justify-content-center">
+            <div className="col-md-8 col-lg-6">
+              <div className="card border-0 shadow-sm rounded-4 p-4 p-sm-5 bg-white">
+                <div className="text-center mb-4">
+                  <div
+                    className="rounded-circle bg-eco-soft text-eco-secondary d-inline-flex align-items-center justify-content-center mb-3"
+                    style={{ width: 56, height: 56 }}
+                  >
+                    <i className="bi bi-shop-window fs-3" />
+                  </div>
+                  <h1 className="h3 fw-bold mb-1">Créer ma boutique Ecowatshap</h1>
+                  <p className="text-muted small mb-0">
+                    Recevez vos premières commandes WhatsApp dès aujourd&apos;hui
+                  </p>
+                </div>
+
+                {error && (
+                  <div className="alert alert-danger small py-2" role="alert">
+                    <i className="bi bi-exclamation-triangle-fill me-2" />
+                    {error}
+                  </div>
+                )}
+
+                <form
+                  noValidate
+                  className={validated ? 'was-validated' : ''}
+                  onSubmit={handleSubmit}
+                >
+                  <div className="mb-3">
+                    <label htmlFor="shopName" className="form-label small fw-semibold">
+                      Nom de la boutique <span className="text-danger">*</span>
+                    </label>
+                    <input
+                      id="shopName"
+                      type="text"
+                      className="form-control form-control-lg"
+                      placeholder="Ex: Boutique Kaloum"
+                      value={shopName}
+                      onChange={(e) => setShopName(e.target.value)}
+                      required
+                    />
+                    <div className="form-text text-eco-secondary">
+                      Lien généré : <code>ecowatshap.com/boutique/{slugPreview}</code>
+                    </div>
+                    <div className="invalid-feedback">
+                      Veuillez indiquer le nom de votre boutique.
+                    </div>
+                  </div>
+
+                  <div className="mb-3">
+                    <label htmlFor="registerEmail" className="form-label small fw-semibold">
+                      Email professionnel <span className="text-danger">*</span>
+                    </label>
+                    <input
+                      id="registerEmail"
+                      type="email"
+                      className="form-control"
+                      placeholder="contact@maboutique.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                    <div className="invalid-feedback">
+                      Veuillez saisir une adresse email valide.
+                    </div>
+                  </div>
+
+                  <div className="mb-3">
+                    <label htmlFor="registerPassword" className="form-label small fw-semibold">
+                      Mot de passe (6 caractères min.) <span className="text-danger">*</span>
+                    </label>
+                    <input
+                      id="registerPassword"
+                      type="password"
+                      minLength={6}
+                      className="form-control"
+                      placeholder="••••••••"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                    <div className="invalid-feedback">
+                      Le mot de passe doit contenir au moins 6 caractères.
+                    </div>
+                  </div>
+
+                  <div className="mb-4">
+                    <label htmlFor="whatsappPhone" className="form-label small fw-semibold">
+                      Numéro WhatsApp de réception des commandes <span className="text-danger">*</span>
+                    </label>
+                    <div className="input-group">
+                      <select
+                        className="form-select flex-grow-0"
+                        style={{ maxWidth: 165 }}
+                        aria-label="Indicatif pays"
+                        value={countryCode}
+                        onChange={(e) => setCountryCode(e.target.value)}
+                      >
+                        {COUNTRY_CODES.map((c) => (
+                          <option key={c.code} value={c.code}>
+                            {c.flag} {c.code} ({c.country})
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        id="whatsappPhone"
+                        type="tel"
+                        className="form-control"
+                        placeholder={selectedCountry.placeholder}
+                        value={whatsappPhone}
+                        onChange={(e) => setWhatsappPhone(e.target.value)}
+                        pattern=".*[0-9].*"
+                        minLength={6}
+                        required
+                      />
+                      <div className="invalid-feedback">
+                        Saisissez un numéro WhatsApp valide (sans l&apos;indicatif).
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="btn btn-primary btn-lg w-100 rounded-pill mb-3"
+                  >
+                    <i className="bi bi-whatsapp me-2" />
+                    Créer ma boutique maintenant
+                  </button>
+                </form>
+
+                <p className="text-center text-muted small mb-0">
+                  Vous avez déjà un compte ?{' '}
+                  <Link href="/login" className="fw-semibold text-eco-secondary">
+                    Se connecter
+                  </Link>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </>
+  );
+}
