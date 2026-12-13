@@ -9,12 +9,16 @@ CREATE TABLE IF NOT EXISTS public.shops (
   slug TEXT UNIQUE NOT NULL,
   name TEXT NOT NULL,
   description TEXT DEFAULT '',
+  category TEXT NOT NULL DEFAULT 'Mode & Vêtements',
+  city TEXT NOT NULL DEFAULT 'Conakry',
   logo_url TEXT,
+  banner_url TEXT,
   whatsapp_number TEXT NOT NULL,
   country_code TEXT NOT NULL DEFAULT '+224',
   currency TEXT NOT NULL DEFAULT 'GNF' CHECK (currency IN ('GNF', 'FCFA', 'EUR', 'USD')),
   payment_methods TEXT[] NOT NULL DEFAULT ARRAY['Espèces', 'Orange Money'],
   is_verified BOOLEAN NOT NULL DEFAULT TRUE,
+  is_public BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

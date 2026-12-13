@@ -4,8 +4,13 @@ import React from 'react';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import MobilePreviewMockup from '@/components/MobilePreviewMockup';
+import StoreCard from '@/components/StoreCard';
+import { useStore } from '@/context/StoreContext';
 
 export default function HomePage() {
+  const { publicShops, getShopProducts } = useStore();
+  const featuredShops = publicShops.slice(0, 3);
+
   return (
     <>
       <Navbar />
@@ -37,14 +42,14 @@ export default function HomePage() {
                     className="btn btn-primary btn-lg rounded-pill px-4 py-3 shadow-sm d-inline-flex align-items-center justify-content-center gap-2"
                   >
                     <i className="bi bi-whatsapp fs-5" />
-                    Créer ma boutique gratuitement
+                    Créer ma boutique
                   </Link>
                   <Link
-                    href="/boutique/chez-aicha"
+                    href="/boutiques"
                     className="btn btn-outline-secondary btn-lg rounded-pill px-4 py-3 d-inline-flex align-items-center justify-content-center gap-2"
                   >
-                    <i className="bi bi-phone" />
-                    Voir une boutique démo
+                    <i className="bi bi-grid-fill" />
+                    Voir les boutiques
                   </Link>
                 </div>
 
@@ -120,7 +125,7 @@ export default function HomePage() {
                   </div>
                   <h5 className="fw-bold mb-2">Créez votre profil</h5>
                   <p className="text-muted small mb-0">
-                    Inscrivez le nom de votre boutique, votre devise (GNF, FCFA, EUR...) et votre numéro WhatsApp professionnel en 30 secondes.
+                    Inscrivez le nom de votre boutique, votre catégorie, votre ville et votre numéro WhatsApp professionnel en 30 secondes.
                   </p>
                 </div>
               </div>
@@ -150,7 +155,7 @@ export default function HomePage() {
                   </div>
                   <h5 className="fw-bold mb-2">Partagez &amp; encaissez sur WhatsApp</h5>
                   <p className="text-muted small mb-0">
-                    Publiez votre lien unique <code>ecowatshap.com/boutique/vous</code> sur votre statut WhatsApp, TikTok ou Instagram et recevez vos commandes !
+                    Publiez votre lien unique <code>ecowatshap.com/boutique/vous</code> sur votre statut WhatsApp ou apparaissez dans l&apos;annuaire Ecowatshap !
                   </p>
                 </div>
               </div>
@@ -158,8 +163,45 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* Section Boutiques à la une */}
+        <section className="py-5 bg-white border-top">
+          <div className="container py-lg-3">
+            <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+              <div>
+                <span className="text-eco-secondary fw-bold text-uppercase small">
+                  Annuaire Ecowatshap
+                </span>
+                <h2 className="fw-bold mt-1 mb-1">Boutiques à la une</h2>
+                <p className="text-muted mb-0">
+                  Découvrez des vendeurs actifs qui encaissent leurs commandes directement sur WhatsApp.
+                </p>
+              </div>
+              <Link
+                href="/boutiques"
+                className="btn btn-outline-primary rounded-pill px-4 align-self-start align-self-md-end"
+              >
+                Voir toutes les boutiques
+                <i className="bi bi-arrow-right ms-2" />
+              </Link>
+            </div>
+
+            <div className="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
+              {featuredShops.map((shop) => {
+                const availableProducts = getShopProducts(shop.id).filter(
+                  (p) => p.inStock
+                ).length;
+                return (
+                  <div className="col" key={shop.id}>
+                    <StoreCard shop={shop} productCount={availableProducts} />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
         {/* Aperçu Mobile Interactif */}
-        <section id="apercu-mobile" className="py-5 bg-white border-top">
+        <section id="apercu-mobile" className="py-5 border-top">
           <div className="container py-lg-3">
             <div className="row align-items-center g-5">
               <div className="col-lg-6 order-2 order-lg-1">
@@ -225,6 +267,14 @@ export default function HomePage() {
           <div className="d-flex align-items-center gap-2 text-white fw-semibold">
             <i className="bi bi-whatsapp text-eco-primary" />
             Ecowatshap SaaS
+          </div>
+          <div className="d-flex gap-3">
+            <Link href="/boutiques" className="text-white-50 text-decoration-none">
+              Explorer les boutiques
+            </Link>
+            <Link href="/register" className="text-white-50 text-decoration-none">
+              Créer ma boutique
+            </Link>
           </div>
           <div>© {new Date().getFullYear()} Ecowatshap — Tous droits réservés.</div>
         </div>

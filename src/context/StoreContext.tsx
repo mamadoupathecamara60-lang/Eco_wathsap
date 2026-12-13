@@ -5,8 +5,8 @@ import { MOCK_PRODUCTS, MOCK_SHOPS, MOCK_VENDORS } from '@/data/mockData';
 import { Currency, PaymentMethod, Product, Shop, VendorAccount } from '@/types';
 import { FALLBACK_PRODUCT_IMAGE, slugify } from '@/utils/format';
 
-const STORE_STORAGE_KEY = 'ecowatshap_store_v1';
-const SESSION_STORAGE_KEY = 'ecowatshap_session_vendor_v1';
+const STORE_STORAGE_KEY = 'ecowatshap_store_v2';
+const SESSION_STORAGE_KEY = 'ecowatshap_session_vendor_v2';
 
 interface StoreState {
   shops: Shop[];
@@ -16,6 +16,8 @@ interface StoreState {
 
 interface RegisterPayload {
   shopName: string;
+  category: string;
+  city: string;
   email: string;
   password: string;
   countryCode: string;
@@ -34,6 +36,7 @@ export interface ProductInput {
 interface StoreContextValue {
   isHydrated: boolean;
   shops: Shop[];
+  publicShops: Shop[];
   products: Product[];
   currentVendor: VendorAccount | null;
   currentShop: Shop | null;
@@ -50,11 +53,15 @@ interface StoreContextValue {
         Shop,
         | 'name'
         | 'description'
+        | 'category'
+        | 'city'
         | 'logoUrl'
+        | 'bannerUrl'
         | 'currency'
         | 'paymentMethods'
         | 'countryCode'
         | 'whatsappPhone'
+        | 'isPublic'
       >
     >
   ) => void;
@@ -83,7 +90,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (savedStore) {
         const parsed = JSON.parse(savedStore) as StoreState;
         if (parsed?.shops && parsed?.products && parsed?.vendors) {
-          setState(parsed);
+          setState({
+            ...parsed,
+            shops: parsed.shops.map((s) => ({
+              ...s,
+              category: s.category || 'Mode & Vêtements',
+              city: s.city || 'Conakry',
+              isPublic: s.isPublic ?? true,
+            })),
+          });
         }
       }
       const savedVendorId = window.localStorage.getItem(SESSION_STORAGE_KEY);
@@ -125,6 +140,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const currentShop = currentVendor
     ? state.shops.find((s) => s.id === currentVendor.shopId) ?? null
     : null;
+
+  const publicShops = state.shops.filter((s) => s.isPublic);
 
   const login = useCallback(
     (email: string, password: string) => {
@@ -192,13 +209,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         id: shopId,
         slug: uniqueSlug,
         name: payload.shopName.trim(),
-        description: `Bienvenue chez ${payload.shopName.trim()} ! Commandez facilement nos articles et recevez-les rapidement via WhatsApp.`,
+        description: `Bienvenue chez ${payload.shopName.trim()} à ${payload.city.trim()} ! Commandez facilement nos articles et recevez-les rapidement via WhatsApp.`,
+        category: payload.category || 'Mode & Vêtements',
+        city: payload.city.trim() || 'Conakry',
         logoUrl: FALLBACK_PRODUCT_IMAGE,
+        bannerUrl: '',
         countryCode: payload.countryCode,
         whatsappPhone: payload.whatsappPhone.trim(),
         currency: defaultCurrency,
         paymentMethods: defaultPayments,
         isVerified: true,
+        isPublic: true,
         email: normalizedEmail,
       };
 
@@ -243,11 +264,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           Shop,
           | 'name'
           | 'description'
+          | 'category'
+          | 'city'
           | 'logoUrl'
+          | 'bannerUrl'
           | 'currency'
           | 'paymentMethods'
           | 'countryCode'
           | 'whatsappPhone'
+          | 'isPublic'
         >
       >
     ) => {
@@ -322,6 +347,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       value={{
         isHydrated,
         shops: state.shops,
+        publicShops,
         products: state.products,
         currentVendor,
         currentShop,
