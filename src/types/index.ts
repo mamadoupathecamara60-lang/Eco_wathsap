@@ -23,16 +23,12 @@ export interface Shop {
   slug: string;
   name: string;
   description: string;
-  category: string;
-  city: string;
   logoUrl: string;
-  bannerUrl?: string;
   countryCode: string;
   whatsappPhone: string; // Numéro local ou complet sans '+'
   currency: Currency;
   paymentMethods: PaymentMethod[];
   isVerified: boolean;
-  isPublic: boolean;
   email: string;
 }
 

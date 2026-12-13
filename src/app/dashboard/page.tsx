@@ -5,12 +5,7 @@ import Link from 'next/link';
 import { Offcanvas, Toast, ToastContainer } from 'react-bootstrap';
 import Navbar from '@/components/Navbar';
 import ProductModal from '@/components/ProductModal';
-import {
-  COUNTRY_CODES,
-  CURRENCIES,
-  PAYMENT_OPTIONS,
-  SHOP_CATEGORIES,
-} from '@/data/mockData';
+import { COUNTRY_CODES, CURRENCIES, PAYMENT_OPTIONS } from '@/data/mockData';
 import { ProductInput, useStore } from '@/context/StoreContext';
 import { Currency, PaymentMethod, Product } from '@/types';
 import { FALLBACK_PRODUCT_IMAGE, formatPrice } from '@/utils/format';
@@ -43,11 +38,8 @@ export default function DashboardPage() {
 
   // État formulaire paramètres boutique
   const [shopName, setShopName] = useState('');
-  const [shopCategory, setShopCategory] = useState(SHOP_CATEGORIES[0]);
-  const [shopCity, setShopCity] = useState('');
   const [shopDescription, setShopDescription] = useState('');
   const [shopLogoUrl, setShopLogoUrl] = useState('');
-  const [shopBannerUrl, setShopBannerUrl] = useState('');
   const [shopCountryCode, setShopCountryCode] = useState('+224');
   const [shopWhatsappPhone, setShopWhatsappPhone] = useState('');
   const [shopCurrency, setShopCurrency] = useState<Currency>('GNF');
@@ -56,11 +48,8 @@ export default function DashboardPage() {
   useEffect(() => {
     if (!currentShop) return;
     setShopName(currentShop.name);
-    setShopCategory(currentShop.category || SHOP_CATEGORIES[0]);
-    setShopCity(currentShop.city || '');
     setShopDescription(currentShop.description);
     setShopLogoUrl(currentShop.logoUrl);
-    setShopBannerUrl(currentShop.bannerUrl || '');
     setShopCountryCode(currentShop.countryCode);
     setShopWhatsappPhone(currentShop.whatsappPhone);
     setShopCurrency(currentShop.currency);
@@ -152,16 +141,6 @@ export default function DashboardPage() {
     }
   };
 
-  const handleToggleDirectoryVisibility = () => {
-    const nextPublic = !currentShop.isPublic;
-    updateShop(currentShop.id, { isPublic: nextPublic });
-    showToast(
-      nextPublic
-        ? 'Votre boutique est maintenant visible dans l’annuaire /boutiques !'
-        : 'Votre boutique est masquée de l’annuaire public (accessible uniquement via son lien direct).'
-    );
-  };
-
   const handleOpenAddProduct = () => {
     setEditingProduct(null);
     setShowProductModal(true);
@@ -193,16 +172,13 @@ export default function DashboardPage() {
     );
   };
 
-  const handleFileUpload = (
-    e: React.ChangeEvent<HTMLInputElement>,
-    setter: (val: string) => void
-  ) => {
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        setter(reader.result);
+        setShopLogoUrl(reader.result);
       }
     };
     reader.readAsDataURL(file);
@@ -214,11 +190,8 @@ export default function DashboardPage() {
 
     updateShop(currentShop.id, {
       name: shopName.trim(),
-      category: shopCategory,
-      city: shopCity.trim() || 'Non précisée',
       description: shopDescription.trim(),
       logoUrl: shopLogoUrl.trim() || FALLBACK_PRODUCT_IMAGE,
-      bannerUrl: shopBannerUrl.trim(),
       countryCode: shopCountryCode,
       whatsappPhone: shopWhatsappPhone.replace(/\D/g, '') || currentShop.whatsappPhone,
       currency: shopCurrency,
@@ -228,7 +201,7 @@ export default function DashboardPage() {
   };
 
   const navItems: { id: DashboardTab; label: string; icon: string }[] = [
-    { id: 'overview', label: 'Partage & Visibilité', icon: 'bi-link-45deg' },
+    { id: 'overview', label: 'Aperçu & Lien', icon: 'bi-link-45deg' },
     { id: 'products', label: `Produits (${shopProducts.length})`, icon: 'bi-box-seam' },
     { id: 'settings', label: 'Paramètres boutique', icon: 'bi-gear' },
   ];
@@ -254,7 +227,7 @@ export default function DashboardPage() {
               <div className="min-w-0">
                 <div className="fw-bold small text-truncate">{currentShop.name}</div>
                 <div className="text-muted" style={{ fontSize: '0.75rem' }}>
-                  {currentShop.city} • {currentShop.currency}
+                  {currentShop.currency} • {currentShop.countryCode} {currentShop.whatsappPhone}
                 </div>
               </div>
             </div>
@@ -276,22 +249,13 @@ export default function DashboardPage() {
             </div>
 
             <hr />
-            <div className="d-grid gap-2">
-              <Link
-                href={`/boutique/${currentShop.slug}`}
-                className="btn btn-outline-primary btn-sm rounded-pill"
-              >
-                <i className="bi bi-box-arrow-up-right me-1" />
-                Ouvrir ma vitrine
-              </Link>
-              <Link
-                href="/boutiques"
-                className="btn btn-light btn-sm border rounded-pill"
-              >
-                <i className="bi bi-grid me-1" />
-                Annuaire public
-              </Link>
-            </div>
+            <Link
+              href={`/boutique/${currentShop.slug}`}
+              className="btn btn-outline-primary btn-sm w-100 rounded-pill"
+            >
+              <i className="bi bi-box-arrow-up-right me-1" />
+              Ouvrir ma vitrine
+            </Link>
           </aside>
 
           {/* Contenu Principal */}
@@ -330,7 +294,7 @@ export default function DashboardPage() {
               ))}
             </ul>
 
-            {/* Onglet 1 : Partage & Visibilité */}
+            {/* Onglet 1 : Aperçu & Générateur de lien */}
             {activeTab === 'overview' && (
               <div className="d-grid gap-4">
                 <div className="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
@@ -391,41 +355,6 @@ export default function DashboardPage() {
                           Prévisualiser la vitrine
                         </Link>
                       </div>
-                    </div>
-
-                    <hr className="my-4" />
-
-                    {/* Interrupteur Visibilité dans l'annuaire public */}
-                    <div className="form-check form-switch p-3 bg-light rounded-3 d-flex align-items-center justify-content-between gap-3">
-                      <div>
-                        <label
-                          className="form-check-label fw-semibold mb-0 d-block"
-                          htmlFor="directoryVisibilitySwitch"
-                        >
-                          Afficher ma boutique dans l&apos;annuaire public Ecowatshap
-                        </label>
-                        <span className="small text-muted">
-                          {currentShop.isPublic ? (
-                            <>
-                              Visible sur{' '}
-                              <Link href="/boutiques" className="text-eco-secondary fw-semibold">
-                                /boutiques
-                              </Link>{' '}
-                              pour tous les visiteurs.
-                            </>
-                          ) : (
-                            'Masquée de l’annuaire public (accessible uniquement via votre lien direct).'
-                          )}
-                        </span>
-                      </div>
-                      <input
-                        className="form-check-input ms-0 fs-4 flex-shrink-0"
-                        type="checkbox"
-                        role="switch"
-                        id="directoryVisibilitySwitch"
-                        checked={currentShop.isPublic}
-                        onChange={handleToggleDirectoryVisibility}
-                      />
                     </div>
                   </div>
                 </div>
@@ -599,42 +528,27 @@ export default function DashboardPage() {
                         />
                       </div>
 
-                      <div className="col-md-3">
-                        <label htmlFor="setShopCategory" className="form-label small fw-semibold">
-                          Catégorie
+                      <div className="col-md-6">
+                        <label htmlFor="setCurrency" className="form-label small fw-semibold">
+                          Devise par défaut
                         </label>
                         <select
-                          id="setShopCategory"
+                          id="setCurrency"
                           className="form-select"
-                          value={shopCategory}
-                          onChange={(e) => setShopCategory(e.target.value)}
+                          value={shopCurrency}
+                          onChange={(e) => setShopCurrency(e.target.value as Currency)}
                         >
-                          {SHOP_CATEGORIES.map((cat) => (
-                            <option key={cat} value={cat}>
-                              {cat}
+                          {CURRENCIES.map((cur) => (
+                            <option key={cur.value} value={cur.value}>
+                              {cur.label}
                             </option>
                           ))}
                         </select>
                       </div>
 
-                      <div className="col-md-3">
-                        <label htmlFor="setShopCity" className="form-label small fw-semibold">
-                          Ville
-                        </label>
-                        <input
-                          id="setShopCity"
-                          type="text"
-                          className="form-control"
-                          placeholder="Conakry, Dakar..."
-                          value={shopCity}
-                          onChange={(e) => setShopCity(e.target.value)}
-                          required
-                        />
-                      </div>
-
                       <div className="col-12">
                         <label htmlFor="setShopDesc" className="form-label small fw-semibold">
-                          Biographie / Description
+                          Description / Biographie
                         </label>
                         <textarea
                           id="setShopDesc"
@@ -673,66 +587,10 @@ export default function DashboardPage() {
                               type="file"
                               accept="image/*"
                               hidden
-                              onChange={(e) => handleFileUpload(e, setShopLogoUrl)}
+                              onChange={handleLogoUpload}
                             />
                           </label>
                         </div>
-                      </div>
-
-                      <div className="col-md-6">
-                        <label htmlFor="setBannerUrl" className="form-label small fw-semibold">
-                          Bannière boutique (URL ou import)
-                        </label>
-                        <div className="d-flex align-items-center gap-2">
-                          <div
-                            className="rounded border flex-shrink-0 shop-banner"
-                            style={{
-                              width: 64,
-                              height: 44,
-                              minHeight: 44,
-                              backgroundImage: shopBannerUrl
-                                ? `url(${shopBannerUrl})`
-                                : undefined,
-                              backgroundSize: 'cover',
-                              backgroundPosition: 'center',
-                            }}
-                          />
-                          <input
-                            id="setBannerUrl"
-                            type="url"
-                            className="form-control"
-                            placeholder="https://... (optionnel)"
-                            value={shopBannerUrl.startsWith('data:') ? '' : shopBannerUrl}
-                            onChange={(e) => setShopBannerUrl(e.target.value)}
-                          />
-                          <label className="btn btn-outline-secondary btn-sm flex-shrink-0 mb-0">
-                            <i className="bi bi-upload" />
-                            <input
-                              type="file"
-                              accept="image/*"
-                              hidden
-                              onChange={(e) => handleFileUpload(e, setShopBannerUrl)}
-                            />
-                          </label>
-                        </div>
-                      </div>
-
-                      <div className="col-md-6">
-                        <label htmlFor="setCurrency" className="form-label small fw-semibold">
-                          Devise par défaut
-                        </label>
-                        <select
-                          id="setCurrency"
-                          className="form-select"
-                          value={shopCurrency}
-                          onChange={(e) => setShopCurrency(e.target.value as Currency)}
-                        >
-                          {CURRENCIES.map((cur) => (
-                            <option key={cur.value} value={cur.value}>
-                              {cur.label}
-                            </option>
-                          ))}
-                        </select>
                       </div>
 
                       <div className="col-md-6">

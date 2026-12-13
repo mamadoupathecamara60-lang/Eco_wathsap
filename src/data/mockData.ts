@@ -26,16 +26,6 @@ export const PAYMENT_OPTIONS: PaymentMethod[] = [
   'Wave',
 ];
 
-export const SHOP_CATEGORIES: string[] = [
-  'Mode & Vêtements',
-  'Électronique',
-  'Cosmétiques',
-  'Alimentation',
-  'Maison & Déco',
-  'Chaussures',
-  'Services & Autres',
-];
-
 export const PRODUCT_CATEGORIES: string[] = [
   'Mode & Accessoires',
   'Électronique',
@@ -52,18 +42,13 @@ export const MOCK_SHOPS: Shop[] = [
     name: 'Chez Aïcha Mode & Beauté',
     description:
       'Boutique tendance à Conakry : sacs de luxe, robes wax modernes, parfums originaux et accessoires livrés en moins de 2h.',
-    category: 'Mode & Vêtements',
-    city: 'Conakry',
     logoUrl:
       'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80',
-    bannerUrl:
-      'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1000&q=80',
     countryCode: '+224',
     whatsappPhone: '622112233',
     currency: 'GNF',
     paymentMethods: ['Espèces', 'Orange Money', 'MTN MoMo'],
     isVerified: true,
-    isPublic: true,
     email: 'aicha@ecowatshap.com',
   },
   {
@@ -72,59 +57,14 @@ export const MOCK_SHOPS: Shop[] = [
     name: 'Dakar Tech Store',
     description:
       'Accessoires smartphones, montres connectées et écouteurs sans fil garantis 6 mois avec paiement à la livraison à Dakar.',
-    category: 'Électronique',
-    city: 'Dakar',
     logoUrl:
       'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=300&q=80',
-    bannerUrl:
-      'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1000&q=80',
     countryCode: '+221',
     whatsappPhone: '771234567',
     currency: 'FCFA',
     paymentMethods: ['Espèces', 'Wave', 'Orange Money'],
     isVerified: true,
-    isPublic: true,
     email: 'tech@ecowatshap.com',
-  },
-  {
-    id: 'shop-3',
-    slug: 'abidjan-saveurs-bio',
-    name: 'Abidjan Saveurs & Épices',
-    description:
-      'Produits du terroir ivoirien, jus naturels pressés à froid, miel pur et épices artisanales livrés partout à Cocody & Plateau.',
-    category: 'Alimentation',
-    city: 'Abidjan',
-    logoUrl:
-      'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=300&q=80',
-    bannerUrl:
-      'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=80',
-    countryCode: '+225',
-    whatsappPhone: '0708091011',
-    currency: 'FCFA',
-    paymentMethods: ['Espèces', 'Wave', 'Orange Money', 'MTN MoMo'],
-    isVerified: true,
-    isPublic: true,
-    email: 'saveurs@ecowatshap.com',
-  },
-  {
-    id: 'shop-4',
-    slug: 'kaloum-glow-cosmetiques',
-    name: 'Kaloum Glow Cosmétiques',
-    description:
-      'Soins naturels au beurre de karité, huiles capillaires et routines visage certifiées sans paraben pour peaux éclatantes.',
-    category: 'Cosmétiques',
-    city: 'Conakry',
-    logoUrl:
-      'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=300&q=80',
-    bannerUrl:
-      'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1000&q=80',
-    countryCode: '+224',
-    whatsappPhone: '628445566',
-    currency: 'GNF',
-    paymentMethods: ['Espèces', 'Orange Money'],
-    isVerified: false,
-    isPublic: true,
-    email: 'glow@ecowatshap.com',
   },
 ];
 
@@ -140,18 +80,6 @@ export const MOCK_VENDORS: VendorAccount[] = [
     email: 'tech@ecowatshap.com',
     password: 'password123',
     shopId: 'shop-2',
-  },
-  {
-    id: 'vendor-3',
-    email: 'saveurs@ecowatshap.com',
-    password: 'password123',
-    shopId: 'shop-3',
-  },
-  {
-    id: 'vendor-4',
-    email: 'glow@ecowatshap.com',
-    password: 'password123',
-    shopId: 'shop-4',
   },
 ];
 
@@ -251,41 +179,5 @@ export const MOCK_PRODUCTS: Product[] = [
       'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80',
     inStock: true,
     createdAt: '2026-12-07T12:00:00Z',
-  },
-  {
-    id: 'prod-9',
-    shopId: 'shop-3',
-    name: 'Pack 3 Jus Bissap & Gingembre (1L)',
-    price: 4500,
-    category: 'Alimentation',
-    description: 'Boissons artisanales sans conservateurs, préparées le jour même.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=600&q=80',
-    inStock: true,
-    createdAt: '2026-12-08T09:00:00Z',
-  },
-  {
-    id: 'prod-10',
-    shopId: 'shop-3',
-    name: 'Miel Pur de Savane (500g)',
-    price: 6000,
-    category: 'Alimentation',
-    description: 'Récolte artisanale 100% naturelle en pot en verre.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=600&q=80',
-    inStock: true,
-    createdAt: '2026-12-08T10:00:00Z',
-  },
-  {
-    id: 'prod-11',
-    shopId: 'shop-4',
-    name: 'Beurre de Karité Fouetté Vanille',
-    price: 95000,
-    category: 'Beauté & Soins',
-    description: 'Hydratation profonde peau et cheveux, pot 250g.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=600&q=80',
-    inStock: true,
-    createdAt: '2026-12-09T11:00:00Z',
   },
 ];

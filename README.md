@@ -14,8 +14,7 @@ Ouvrez ensuite [http://localhost:3000](http://localhost:3000).
 ## Comptes de démonstration
 
 - **Email** : `aicha@ecowatshap.com` / **Mot de passe** : `password123` (ou bouton **Connexion Démo** sur `/login`)
-- **Annuaire public des boutiques** : `/boutiques`
-- **Vitrines publiques démo** : `/boutique/chez-aicha`, `/boutique/dakar-tech-store`, `/boutique/abidjan-saveurs-bio`, `/boutique/kaloum-glow-cosmetiques`
+- **Vitrine publique démo** : `/boutique/chez-aicha` et `/boutique/dakar-tech-store`
 
 ## Base de données (Production)
 
