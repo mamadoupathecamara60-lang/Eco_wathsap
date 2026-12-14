@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { Toast, ToastContainer } from 'react-bootstrap';
 import Navbar from '@/components/Navbar';
 import ProductCard from '@/components/ProductCard';
 import CartOffcanvas from '@/components/CartOffcanvas';
@@ -30,6 +31,7 @@ export default function PublicBoutiquePage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Tous');
   const [cartOpen, setCartOpen] = useState(false);
+  const [shareToast, setShareToast] = useState<string | null>(null);
 
   const shop = getShopBySlug(slug);
   const shopProducts = useMemo(
@@ -54,6 +56,34 @@ export default function PublicBoutiquePage() {
       return matchesCat && matchesSearch;
     });
   }, [shopProducts, selectedCategory, searchQuery]);
+
+  const handleShareShop = async () => {
+    if (!shop) return;
+    const url =
+      typeof window !== 'undefined'
+        ? window.location.href
+        : `https://ecowatshap.com/boutique/${shop.slug}`;
+
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: shop.name,
+          text: `Découvrez la boutique ${shop.name} sur Ecowatshap !`,
+          url,
+        });
+        return;
+      } catch {
+        // Fallback vers copie presse-papiers si l'utilisateur annule
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareToast('Lien de la boutique copié ! Partagez-le à vos proches.');
+    } catch {
+      setShareToast(`Partagez ce lien : ecowatshap.com/boutique/${shop.slug}`);
+    }
+  };
 
   if (!isHydrated) {
     return (
@@ -81,8 +111,8 @@ export default function PublicBoutiquePage() {
                 La boutique <code>/boutique/{slug}</code> n&apos;existe pas ou a été déplacée.
               </p>
               <div className="d-flex justify-content-center gap-2">
-                <Link href="/boutique/chez-aicha" className="btn btn-primary rounded-pill px-4">
-                  Voir la boutique démo
+                <Link href="/boutiques" className="btn btn-primary rounded-pill px-4">
+                  Explorer les boutiques
                 </Link>
                 <Link href="/" className="btn btn-outline-secondary rounded-pill px-4">
                   Accueil
@@ -106,10 +136,24 @@ export default function PublicBoutiquePage() {
       <main className="flex-grow-1 pb-5 mb-5">
         {/* En-tête Boutique */}
         <section className="bg-white border-bottom shadow-sm">
-          <div className="shop-banner" />
+          <div
+            className="shop-banner"
+            style={
+              shop.bannerUrl
+                ? {
+                    backgroundImage: `linear-gradient(180deg, rgba(7,94,84,0.25) 0%, rgba(7,94,84,0.55) 100%), url(${shop.bannerUrl})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                  }
+                : undefined
+            }
+          />
 
           <div className="container pb-4">
-            <div className="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3" style={{ marginTop: -48 }}>
+            <div
+              className="d-flex flex-column flex-lg-row align-items-lg-end justify-content-between gap-3"
+              style={{ marginTop: -48 }}
+            >
               <div className="d-flex flex-column flex-sm-row align-items-sm-end gap-3">
                 <img
                   src={shop.logoUrl || FALLBACK_PRODUCT_IMAGE}
@@ -130,6 +174,16 @@ export default function PublicBoutiquePage() {
                       </span>
                     )}
                   </div>
+                  <div className="d-flex flex-wrap align-items-center gap-3 text-muted small mt-1">
+                    <span>
+                      <i className="bi bi-tag-fill text-eco-secondary me-1" />
+                      {shop.category}
+                    </span>
+                    <span>
+                      <i className="bi bi-geo-alt-fill text-eco-secondary me-1" />
+                      {shop.city}
+                    </span>
+                  </div>
                   <p className="text-muted small mb-2 mt-1" style={{ maxWidth: 640 }}>
                     {shop.description}
                   </p>
@@ -147,7 +201,7 @@ export default function PublicBoutiquePage() {
                 </div>
               </div>
 
-              <div className="d-flex gap-2 flex-shrink-0">
+              <div className="d-flex flex-wrap gap-2 flex-shrink-0">
                 <a
                   href={buildWhatsAppDirectChatUrl(
                     shop.countryCode,
@@ -161,6 +215,14 @@ export default function PublicBoutiquePage() {
                   <i className="bi bi-whatsapp" />
                   Discuter sur WhatsApp
                 </a>
+                <button
+                  type="button"
+                  onClick={handleShareShop}
+                  className="btn btn-outline-secondary rounded-pill px-3 d-inline-flex align-items-center gap-2"
+                >
+                  <i className="bi bi-share" />
+                  Partager cette boutique
+                </button>
                 <button
                   type="button"
                   onClick={() => setCartOpen(true)}
@@ -292,6 +354,22 @@ export default function PublicBoutiquePage() {
         onRemoveItem={(productId) => removeFromCart(shop.slug, productId)}
         onClearCart={() => clearCart(shop.slug)}
       />
+
+      {/* Toast partage boutique */}
+      <ToastContainer position="bottom-end" className="p-3" style={{ zIndex: 1080 }}>
+        <Toast
+          bg="dark"
+          show={Boolean(shareToast)}
+          onClose={() => setShareToast(null)}
+          delay={3000}
+          autohide
+        >
+          <Toast.Body className="text-white d-flex align-items-center gap-2">
+            <i className="bi bi-check-circle-fill text-eco-primary" />
+            <span>{shareToast}</span>
+          </Toast.Body>
+        </Toast>
+      </ToastContainer>
     </>
   );
 }

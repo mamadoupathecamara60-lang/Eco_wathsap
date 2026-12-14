@@ -15,8 +15,9 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [validated, setValidated] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setValidated(true);
     setError(null);
@@ -25,13 +26,18 @@ export default function LoginPage() {
       return;
     }
 
-    const res = login(email, password);
-    if (!res.ok) {
-      setError(res.error || 'Identifiants invalides.');
-      return;
-    }
+    setIsSubmitting(true);
+    try {
+      const res = await login(email, password);
+      if (!res.ok) {
+        setError(res.error || 'Identifiants invalides.');
+        return;
+      }
 
-    router.push('/dashboard');
+      router.push('/dashboard');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleDemoLogin = () => {
@@ -120,9 +126,17 @@ export default function LoginPage() {
 
                   <button
                     type="submit"
+                    disabled={isSubmitting}
                     className="btn btn-primary btn-lg w-100 rounded-pill mt-2 mb-3"
                   >
-                    Se connecter
+                    {isSubmitting ? (
+                      <>
+                        <span className="spinner-border spinner-border-sm me-2" role="status" />
+                        Connexion en cours...
+                      </>
+                    ) : (
+                      'Se connecter'
+                    )}
                   </button>
                 </form>
 

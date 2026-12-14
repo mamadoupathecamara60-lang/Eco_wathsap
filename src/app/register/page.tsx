@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
-import { COUNTRY_CODES } from '@/data/mockData';
+import { COUNTRY_CODES, SHOP_CATEGORIES } from '@/data/mockData';
 import { useStore } from '@/context/StoreContext';
 import { slugify } from '@/utils/format';
 
@@ -13,12 +13,15 @@ export default function RegisterPage() {
   const { register } = useStore();
 
   const [shopName, setShopName] = useState('');
+  const [category, setCategory] = useState(SHOP_CATEGORIES[0]);
+  const [city, setCity] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [countryCode, setCountryCode] = useState('+224');
   const [whatsappPhone, setWhatsappPhone] = useState('');
   const [validated, setValidated] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const selectedCountry = useMemo(
     () => COUNTRY_CODES.find((c) => c.code === countryCode) || COUNTRY_CODES[0],
@@ -27,7 +30,7 @@ export default function RegisterPage() {
 
   const slugPreview = slugify(shopName) || 'ma-boutique';
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setValidated(true);
     setError(null);
@@ -35,6 +38,7 @@ export default function RegisterPage() {
     const digitsOnly = whatsappPhone.replace(/\D/g, '');
     if (
       !shopName.trim() ||
+      !city.trim() ||
       !email.trim() ||
       password.length < 6 ||
       digitsOnly.length < 6
@@ -42,20 +46,27 @@ export default function RegisterPage() {
       return;
     }
 
-    const res = register({
-      shopName,
-      email,
-      password,
-      countryCode,
-      whatsappPhone: digitsOnly,
-    });
+    setIsSubmitting(true);
+    try {
+      const res = await register({
+        shopName,
+        category,
+        city,
+        email,
+        password,
+        countryCode,
+        whatsappPhone: digitsOnly,
+      });
 
-    if (!res.ok) {
-      setError(res.error || 'Impossible de créer le compte.');
-      return;
+      if (!res.ok) {
+        setError(res.error || 'Impossible de créer le compte.');
+        return;
+      }
+
+      router.push('/dashboard');
+    } finally {
+      setIsSubmitting(false);
     }
-
-    router.push('/dashboard');
   };
 
   return (
@@ -75,7 +86,7 @@ export default function RegisterPage() {
                   </div>
                   <h1 className="h3 fw-bold mb-1">Créer ma boutique Ecowatshap</h1>
                   <p className="text-muted small mb-0">
-                    Recevez vos premières commandes WhatsApp dès aujourd&apos;hui
+                    Publiez votre vitrine et apparaissez automatiquement dans l&apos;annuaire public
                   </p>
                 </div>
 
@@ -109,6 +120,45 @@ export default function RegisterPage() {
                     </div>
                     <div className="invalid-feedback">
                       Veuillez indiquer le nom de votre boutique.
+                    </div>
+                  </div>
+
+                  <div className="row g-3 mb-3">
+                    <div className="col-sm-6">
+                      <label htmlFor="shopCategory" className="form-label small fw-semibold">
+                        Catégorie <span className="text-danger">*</span>
+                      </label>
+                      <select
+                        id="shopCategory"
+                        className="form-select"
+                        value={category}
+                        onChange={(e) => setCategory(e.target.value)}
+                        required
+                      >
+                        {SHOP_CATEGORIES.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="col-sm-6">
+                      <label htmlFor="shopCity" className="form-label small fw-semibold">
+                        Ville <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        id="shopCity"
+                        type="text"
+                        className="form-control"
+                        placeholder="Ex: Conakry, Dakar, Abidjan"
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        required
+                      />
+                      <div className="invalid-feedback">
+                        Veuillez indiquer votre ville.
+                      </div>
                     </div>
                   </div>
 
@@ -149,7 +199,7 @@ export default function RegisterPage() {
                     </div>
                   </div>
 
-                  <div className="mb-4">
+                  <div className="mb-3">
                     <label htmlFor="whatsappPhone" className="form-label small fw-semibold">
                       Numéro WhatsApp de réception des commandes <span className="text-danger">*</span>
                     </label>
@@ -184,12 +234,28 @@ export default function RegisterPage() {
                     </div>
                   </div>
 
+                  <div className="alert alert-light border small text-muted py-2 mb-4">
+                    <i className="bi bi-globe2 text-eco-secondary me-1" />
+                    Votre boutique sera immédiatement visible dans l&apos;annuaire{' '}
+                    <strong>/boutiques</strong> (modifiable à tout moment dans votre tableau de bord).
+                  </div>
+
                   <button
                     type="submit"
+                    disabled={isSubmitting}
                     className="btn btn-primary btn-lg w-100 rounded-pill mb-3"
                   >
-                    <i className="bi bi-whatsapp me-2" />
-                    Créer ma boutique maintenant
+                    {isSubmitting ? (
+                      <>
+                        <span className="spinner-border spinner-border-sm me-2" role="status" />
+                        Création de votre boutique...
+                      </>
+                    ) : (
+                      <>
+                        <i className="bi bi-whatsapp me-2" />
+                        Créer ma boutique maintenant
+                      </>
+                    )}
                   </button>
                 </form>
 
