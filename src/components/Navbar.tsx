@@ -11,8 +11,8 @@ export default function Navbar() {
   const router = useRouter();
   const { currentShop, logout } = useStore();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     setMenuOpen(false);
     router.push('/');
   };
@@ -54,6 +54,18 @@ export default function Navbar() {
           <ul className="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-lg-2">
             <li className="nav-item">
               <Link
+                href="/boutiques"
+                className={`nav-link fw-semibold ${
+                  pathname === '/boutiques' ? 'text-eco-secondary' : ''
+                }`}
+                onClick={() => setMenuOpen(false)}
+              >
+                <i className="bi bi-grid-fill me-1 text-eco-primary" />
+                Explorer les boutiques
+              </Link>
+            </li>
+            <li className="nav-item">
+              <Link
                 href="/#comment-ca-marche"
                 className="nav-link fw-medium"
                 onClick={() => setMenuOpen(false)}
@@ -68,18 +80,6 @@ export default function Navbar() {
                 onClick={() => setMenuOpen(false)}
               >
                 Aperçu mobile
-              </Link>
-            </li>
-            <li className="nav-item">
-              <Link
-                href="/boutique/chez-aicha"
-                className={`nav-link fw-medium ${
-                  pathname?.startsWith('/boutique/') ? 'text-eco-secondary fw-semibold' : ''
-                }`}
-                onClick={() => setMenuOpen(false)}
-              >
-                <i className="bi bi-shop me-1" />
-                Boutique démo
               </Link>
             </li>
           </ul>

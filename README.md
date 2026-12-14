@@ -1,6 +1,6 @@
 # Ecowatshap — SaaS E-commerce WhatsApp
 
-Application web SaaS mobile-first construite avec **Next.js (App Router)**, **TypeScript** et **Bootstrap 5**.
+Application web SaaS mobile-first construite avec **Next.js 14 (App Router)**, **TypeScript** et **Bootstrap 5**.
 
 ## Démarrage rapide
 
@@ -14,10 +14,15 @@ Ouvrez ensuite [http://localhost:3000](http://localhost:3000).
 ## Comptes de démonstration
 
 - **Email** : `aicha@ecowatshap.com` / **Mot de passe** : `password123` (ou bouton **Connexion Démo** sur `/login`)
-- **Vitrine publique démo** : `/boutique/chez-aicha` et `/boutique/dakar-tech-store`
+- **Annuaire public des boutiques** : `/boutiques`
+- **Vitrines publiques démo** : `/boutique/chez-aicha`, `/boutique/dakar-tech-store`, `/boutique/abidjan-saveurs-bio`, `/boutique/kaloum-glow-cosmetiques`
 
-## Base de données (Production)
+## Connexion multi-téléphones (Production Vercel + Supabase)
 
-- Schéma **Prisma / PostgreSQL** : `prisma/schema.prisma`
-- Schéma **Supabase SQL + RLS** : `supabase/schema.sql`
-- Variables d'environnement : copier `.env.example` vers `.env.local`
+1. Créez un projet gratuit sur [Supabase](https://supabase.com) et exécutez le script `supabase/schema.sql` dans **SQL Editor**.
+2. Dans **Authentication → Providers → Email**, désactivez *Confirm email* si vous souhaitez que le vendeur puisse se connecter immédiatement depuis un autre téléphone sans attendre la validation d'email.
+3. Ajoutez vos variables d'environnement dans `.env.local` (en local) et dans **Vercel → Settings → Environment Variables** :
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+*(Sans Supabase configuré, l'application synchronise automatiquement les comptes et boutiques sur le serveur Next.js local via `/api/*` + `.data/ecowatshap-db.json` pour les tests multi-appareils sur le même réseau.)*

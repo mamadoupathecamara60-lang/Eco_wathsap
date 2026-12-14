@@ -30,6 +30,8 @@ model Shop {
   slug           String    @unique
   name           String
   description    String    @default("")
+  category       String    @default("Mode & Vêtements")
+  city           String    @default("Conakry")
   logoUrl        String?
   bannerUrl      String?
   whatsappNumber String
@@ -37,6 +39,7 @@ model Shop {
   currency       Currency  @default(GNF)
   paymentMethods String[]  @default(["Espèces", "Orange Money"])
   isVerified     Boolean   @default(true)
+  isPublic       Boolean   @default(true)
   ownerId        String    @unique
   owner          User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   products       Product[]
